@@ -1,0 +1,29 @@
+Loading CLSRIL-23.pt...
+Top level keys: ['args', 'cfg', 'model', 'criterion', 'optimizer_history', 'task_state', 'extra_state', 'last_optimizer_state']
+
+Total params: 218
+First 20 keys:
+mask_emb
+feature_extractor.conv_layers.0.0.weight
+feature_extractor.conv_layers.0.2.weight
+feature_extractor.conv_layers.0.2.bias
+feature_extractor.conv_layers.1.0.weight
+feature_extractor.conv_layers.2.0.weight
+feature_extractor.conv_layers.3.0.weight
+feature_extractor.conv_layers.4.0.weight
+feature_extractor.conv_layers.5.0.weight
+feature_extractor.conv_layers.6.0.weight
+post_extract_proj.weight
+post_extract_proj.bias
+quantizer.vars
+quantizer.weight_proj.weight
+quantizer.weight_proj.bias
+project_q.weight
+project_q.bias
+encoder.pos_conv.0.bias
+encoder.pos_conv.0.weight_g
+encoder.pos_conv.0.weight_v
+
+Has CTC: False
+Has Head: False
+Has Proj: True
