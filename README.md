@@ -4,7 +4,7 @@ CIRIL is a real-time, multi-lingual Speech-to-Text (STT) system optimized for CP
 
 ## Features
 - **Real-Time Transcription**: Low-latency streaming ASR.
-- **Wake Word Activation**: Starts listening only when you say **"Hello Dextora"**.
+- **Auto-Detection**: Starts listening automatically when speech is detected.
 - **Multi-Lingual Support**: Automatically detects and switches between languages.
 - **CPU Optimized**: Runs efficiently on standard CPUs without requiring a GPU.
 
@@ -57,7 +57,7 @@ python main.py
 ```
 
 ### Controls
-- **Wake Up**: Say **"Hello Dextora"** to start transcribing.
+- **Start**: The system automatically listens for speech.
 - **Stop**: Press `Ctrl+C` to exit.
 
-The system will wait for **4 seconds** of silence before processing your speech to ensure full sentences are captured.
+The system will wait for **3 seconds** of silence before processing your speech to ensure full sentences are captured.

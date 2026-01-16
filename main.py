@@ -33,7 +33,7 @@ def main():
     buffer = []
     is_speech = False
     silence_frames = 0
-    MAX_SILENCE_FRAMES = int(4.0 * Config.SAMPLE_RATE / Config.CHUNK_SIZE) 
+    MAX_SILENCE_FRAMES = int(3.0 * Config.SAMPLE_RATE / Config.CHUNK_SIZE) 
     
     # [MODIFIED] Lowered minimum speech duration to 0.2s to capture short commands (Hello, Yes, No)
     # 0.2 * 16000 / 512 ~= 6 chunks
@@ -41,9 +41,6 @@ def main():
 
     # State for context-aware bias
     last_confirmed_lang = None
-    
-    # [NEW] Wake Word State
-    is_awake = False
 
     try:
         # Iterate directly over the generator, which yields chunks as they arrive
@@ -53,10 +50,7 @@ def main():
             
             if speech_prob > Config.VAD_THRESHOLD:
                 if not is_speech:
-                    if is_awake:
-                        print(Fore.GREEN + "🔴 Listening..." + Style.RESET_ALL, end="\r")
-                    else:
-                        print(Fore.BLACK + Style.DIM + "Listening (Waiting for wake word)..." + Style.RESET_ALL, end="\r")
+                    print(Fore.GREEN + "🔴 Listening..." + Style.RESET_ALL, end="\r")
                     is_speech = True
                 
                 silence_frames = 0
@@ -69,8 +63,7 @@ def main():
                     if silence_frames > MAX_SILENCE_FRAMES:
                         # End of utterance
                         is_speech = False
-                        if is_awake:
-                            print(Fore.BLUE + "Processing...          " + Style.RESET_ALL, end="\r")
+                        print(Fore.BLUE + "Processing...          " + Style.RESET_ALL, end="\r")
                         
                         full_audio = np.concatenate(buffer)
                         buffer = []
@@ -142,33 +135,16 @@ def main():
                             display_icon = icons.get(best_lang, "🌐")
 
                             if best_transcription.strip():
-                                # [MODIFIED] Wake Word Logic
-                                transcription_lower = best_transcription.lower()
-                                wake_words = ["hello dextora", "hello dextra", "hello dexter", "start dextora", "dextora"]
-                                
-                                found_wakeup = any(w in transcription_lower for w in wake_words)
+                                # [MODIFIED] Update state
+                                last_confirmed_lang = best_lang
 
-                                if not is_awake:
-                                    if found_wakeup:
-                                        is_awake = True
-                                        print(Fore.MAGENTA + Style.BRIGHT + "✨ WAKE WORD DETECTED: 'Hello Dextora' ✨" + Style.RESET_ALL)
-                                        last_confirmed_lang = best_lang
-                                        debug_str = " | ".join(results)
-                                        print(Fore.WHITE + Style.BRIGHT + f"[{display_icon} {best_lang} ({best_conf:.2f})] {best_transcription}   " + Fore.BLACK + Style.DIM + f"[{debug_str}]" + Style.RESET_ALL)
-                                    else:
-                                        pass
-                                else:
-                                    # [MODIFIED] Update state
-                                    last_confirmed_lang = best_lang
-
-                                    # Show debug scores in the log
-                                    debug_str = " | ".join(results)
-                                    print(Fore.WHITE + Style.BRIGHT + f"[{display_icon} {best_lang} ({best_conf:.2f})] {best_transcription}   " + Fore.BLACK + Style.DIM + f"[{debug_str}]" + Style.RESET_ALL)
+                                # Show debug scores in the log
+                                debug_str = " | ".join(results)
+                                print(Fore.WHITE + Style.BRIGHT + f"[{display_icon} {best_lang} ({best_conf:.2f})] {best_transcription}   " + Fore.BLACK + Style.DIM + f"[{debug_str}]" + Style.RESET_ALL)
                             else:
                                 pass
                         else:
-                            if is_awake:
-                                print(Fore.YELLOW + "Input too short.       " + Style.RESET_ALL, end="\r")
+                            print(Fore.YELLOW + "Input too short.       " + Style.RESET_ALL, end="\r")
     
     except KeyboardInterrupt:
         print(Fore.RED + "\nStopping..." + Style.RESET_ALL)
